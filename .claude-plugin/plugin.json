@@ -1,0 +1,93 @@
+{
+  "name": "agent-guards",
+  "displayName": "Agent Guards",
+  "version": "0.1.0",
+  "description": "Hooks that stop an agent before it takes your keyboard focus, pushes a branch that will conflict, or publishes text that breaks your rules.",
+  "author": {
+    "name": "Feruz Urazaliev",
+    "email": "contacts@feruzurazaliev.com",
+    "url": "https://github.com/urazalievf"
+  },
+  "homepage": "https://github.com/urazalievf/agent-guards",
+  "repository": "https://github.com/urazalievf/agent-guards",
+  "license": "MIT",
+  "keywords": ["hooks", "macos", "focus", "pull-requests", "writing-style"],
+  "userConfig": {
+    "focus_guard": {
+      "type": "boolean",
+      "title": "Focus guard (macOS)",
+      "description": "Block commands that bring a window to the front while you work.",
+      "default": true
+    },
+    "focus_scan_apps": {
+      "type": "boolean",
+      "title": "Focus guard: scan app builds",
+      "description": "Also block an app outside /Applications whose code puts its own window in front. Useful if you build Mac apps.",
+      "default": false
+    },
+    "pr_behind_base": {
+      "type": "boolean",
+      "title": "PR guard: branch is behind",
+      "description": "Block a push while the branch is behind the base branch. Best for repos with 1 or 2 people.",
+      "default": false
+    },
+    "pr_file_overlap": {
+      "type": "boolean",
+      "title": "PR guard: same files",
+      "description": "Block a push if another open pull request changes the same files. Needs the gh command.",
+      "default": false
+    },
+    "publish_no_dashes": {
+      "type": "boolean",
+      "title": "Publish guard: long dashes",
+      "description": "Block commits, pull requests, issues and releases that contain em or en dashes.",
+      "default": false
+    },
+    "publish_no_emojis": {
+      "type": "boolean",
+      "title": "Publish guard: emojis",
+      "description": "Block commits, pull requests, issues and releases that contain emojis.",
+      "default": false
+    },
+    "publish_no_ai_credit": {
+      "type": "boolean",
+      "title": "Publish guard: AI credit",
+      "description": "Block commits, pull requests, issues and releases that contain an AI credit line or trailer.",
+      "default": false
+    },
+    "reply_style": {
+      "type": "boolean",
+      "title": "Reply style check",
+      "description": "Check each reply against plain-writing rules and list the problems for the next reply.",
+      "default": false
+    },
+    "reply_max_words": {
+      "type": "number",
+      "title": "Reply style: words in a sentence",
+      "description": "The most words that a sentence can have.",
+      "default": 25,
+      "min": 5,
+      "max": 100
+    },
+    "reply_max_sentences": {
+      "type": "number",
+      "title": "Reply style: sentences in a paragraph",
+      "description": "The most sentences that a paragraph can have.",
+      "default": 6,
+      "min": 1,
+      "max": 30
+    },
+    "reply_skip": {
+      "type": "string",
+      "title": "Reply style: checks to skip",
+      "description": "A comma list of: dashes, emojis, semicolons, sentences, paragraphs, words, filler, vague, times, links. Write none to skip nothing.",
+      "default": "times, links"
+    },
+    "reply_words": {
+      "type": "string",
+      "title": "Reply style: your words",
+      "description": "More words to replace, for example: robust=strong, seamless=smooth",
+      "default": ""
+    }
+  }
+}

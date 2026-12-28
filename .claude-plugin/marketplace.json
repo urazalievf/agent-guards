@@ -1,0 +1,16 @@
+{
+  "name": "urazalievf",
+  "description": "Claude Code plugins by Feruz Urazaliev.",
+  "owner": {
+    "name": "Feruz Urazaliev",
+    "email": "contacts@feruzurazaliev.com",
+    "url": "https://github.com/urazalievf"
+  },
+  "plugins": [
+    {
+      "name": "agent-guards",
+      "source": "./",
+      "description": "Hooks that stop an agent before it takes your keyboard focus, pushes a branch that will conflict, or publishes text that breaks your rules."
+    }
+  ]
+}
