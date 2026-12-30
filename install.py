@@ -164,6 +164,8 @@ def other_source(data, source):
     entry = (data.get("extraKnownMarketplaces") or {}).get(MARKET) or {}
     known = entry.get("source") or {}
     now = known.get("path") or known.get("repo") or known.get("url")
+    if now and known.get("ref"):
+        now += "#" + known["ref"]
     if not now or now == source or os.path.realpath(now) == os.path.realpath(source):
         return None
     return now

@@ -282,6 +282,13 @@ class Install(unittest.TestCase):
         self.assertEqual(self.options()["reply_words"], "robust=strong")
         self.assertIs(self.options()["reply_style"], True)
 
+    def test_a_branch_is_a_different_source(self):
+        self.write({"extraKnownMarketplaces": {"urazalievf": {
+            "source": {"source": "github", "repo": "urazalievf/agent-guards", "ref": "trial"}}}})
+        out = self.run_it("--yes")
+        self.assertIn("It replaces the copy from urazalievf/agent-guards#trial", out)
+        self.assertEqual(len(self.calls("plugin", "marketplace", "remove")), 1)
+
     def test_the_same_source_removes_nothing(self):
         for source in ("my-company/agent-guards", self.dir):
             self.run_it("--yes", "--from", source)
