@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook (Bash): check text before a command publishes it. Each
+"""PreToolUse hook (Bash and PowerShell): check text before a command publishes it. Each
 check is off until the user turns it on.
 
   - publish_no_dashes: no em dashes or en dashes

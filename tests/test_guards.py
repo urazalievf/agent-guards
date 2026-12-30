@@ -217,6 +217,13 @@ class PublishGuard(Case):
                 self.assertEqual(done.returncode, 2 if key == other else 0, (key, other))
             self.allows(self.guard("publish_guard", "git commit -m \"%s\"" % texts[key]))
 
+    def test_reads_utf8_on_a_computer_with_another_text_format(self):
+        data = json.dumps({"tool_input": {"command": 'git commit -m "%s"' % self.DASH}}, ensure_ascii=False)
+        env = dict(os.environ, PYTHONIOENCODING="cp1252", CLAUDE_PLUGIN_OPTION_PUBLISH_NO_DASHES="true")
+        script = os.path.join(ROOT, "scripts", "publish_guard.py")
+        done = subprocess.run([sys.executable, "-B", script], input=data.encode("utf-8"), env=env, capture_output=True)
+        self.assertEqual(done.returncode, 2, done.stderr)
+
     def test_allows(self):
         for cmd in ("git commit -m 'Fix a - b'", "echo '%s'" % self.DASH, "echo 'git commit' '%s'" % self.DASH,
                     "gh pr create --body-file missing.md"):
@@ -269,11 +276,22 @@ class ReplyStyle(Case):
         self.assertIn("over 5 words", self.reply("This one has six words here.", reply_max_words="5"))
 
 
+class Manifest(unittest.TestCase):
+    def test_guards_also_check_the_windows_shell(self):
+        with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
+            groups = json.load(f)["hooks"]["PreToolUse"]
+        self.assertEqual([set(g["matcher"].split("|")) for g in groups], [{"Bash", "PowerShell"}])
+
+
 class StatusLine(Case):
-    def line(self, minutes, size, *args):
+    def line(self, minutes, size, *args, cache=None):
         stamp = (datetime.now(timezone.utc) - timedelta(minutes=minutes)).isoformat().replace("+00:00", "Z")
-        row = {"type": "assistant", "timestamp": stamp, "message": {"usage": {"cache_read_input_tokens": size}}}
-        path = self.write("t.jsonl", json.dumps(row))
+        usage = {"cache_read_input_tokens": size}
+        rows = [{"type": "assistant", "timestamp": stamp, "message": {"usage": usage}}]
+        if cache:
+            made = {"cache_creation_input_tokens": 9, "cache_creation": {cache: 9}}
+            rows.insert(0, {"type": "assistant", "timestamp": stamp, "message": {"usage": made}})
+        path = self.write("t.jsonl", "\n".join(map(json.dumps, rows)))
         return run("extras/statusline.py", {"transcript_path": path}, args=args).stdout.strip()
 
     def test_line(self):
@@ -281,6 +299,13 @@ class StatusLine(Case):
         self.assertIn("cache expired", self.line(8, 84000, "--cache-minutes", "5"))
         self.assertIn("/clear", self.line(8, 84000, "--clear-at", "80000"))
         self.assertEqual(run("extras/statusline.py", "{}").stdout.strip(), "new chat")
+
+    def test_finds_how_long_the_cache_lives(self):
+        hour, short = "ephemeral_1h_input_tokens", "ephemeral_5m_input_tokens"
+        self.assertRegex(self.line(8, 84000, cache=hour), r"cache 5[12]m left$")
+        self.assertIn("cache expired", self.line(8, 84000, cache=short))
+        self.assertRegex(self.line(2, 84000, cache=short), r"cache [23]m left$")
+        self.assertRegex(self.line(8, 84000, "--cache-minutes", "60", cache=short), r"cache 5[12]m left$")
 
 
 if __name__ == "__main__":

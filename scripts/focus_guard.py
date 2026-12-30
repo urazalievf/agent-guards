@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook (Bash, macOS): keep new windows behind the user's window.
+"""PreToolUse hook (Bash and PowerShell, macOS): keep new windows behind the user's window.
 
 It blocks a command that would take the keyboard focus:
   - `open` without -g
