@@ -1,107 +1,129 @@
 # Agent Guards
 
-Hooks for Claude Code that stop a command before it gets in your way.
+Your rules for Claude Code, checked before each command runs. The guards keep windows behind your work, stop a push that
+will conflict, and keep long dashes, emojis and AI credit lines out of what you publish. One command sets up all of it
+on each of your computers.
 
-I work on my Mac while agent sessions run. One day, test apps came to the front 23 times in 66
-minutes, and each one took my keyboard. A rule in `CLAUDE.md` did not stop it, because a rule is
-only a request. A hook is a check in code: it blocks the command and tells Claude what to run instead.
+![A road checkpoint. The command "open -a Safari" stops at the striped barrier because it takes your keyboard. The guard says "Add -g", and "open -g -a Safari" goes through because it opens behind your work.](docs/images/hero.png)
 
-| Guard | What it does | Default |
-|---|---|---|
-| **Focus** (macOS) | Blocks commands that bring a window to the front: `open` without `-g`, a direct start of an app, headed browser tests, `osascript` that types or clicks | On |
-| **Pull request** | Blocks a push while the branch is behind its base, or while another open pull request changes the same files | Off |
-| **Publish** | Blocks commits, tags, pull requests, issues and releases with em dashes, emojis or AI credit lines | Off |
-| **Reply style** | Checks each reply for long sentences, filler and vague words, and lists the problems for the next reply | Off |
+[Set it up](#set-it-up) · [What it does](#what-it-does) · [Use it at work](docs/setup.md#on-a-work-computer) ·
+[Safety and privacy](#safety-and-privacy) · [FAQ](#faq) · [The guide](docs/README.md)
 
-## Install
+## Why Agent Guards
 
-```sh
-claude plugin marketplace add urazalievf/agent-guards
-claude plugin install agent-guards@urazalievf
-```
+I work on my Mac while agent sessions run. One day, test apps came to the front 23 times in 66 minutes, and each one
+took my keyboard. My `CLAUDE.md` had a rule against it.
 
-Then start a new session. You need `python3`. The check for the same files also needs the
-[GitHub CLI](https://cli.github.com), signed in.
+- **A rule is a request. A guard is a check.** Claude can forget a rule in a long session. A guard is code that runs before each command.
+- **Claude corrects the command itself.** The guard tells Claude what is wrong and what to run instead. You do not have to answer.
+- **It moves with you.** The guards, the status line and the working rules come from one command, on each computer.
 
-To test the focus guard, ask Claude to run `open -a Calculator`. The guard blocks it, and Claude
-runs `open -g -a Calculator` instead.
+## What it does
 
-## Settings
+![Four lanes. Each lane shows a command that Claude wants to run, the answer of the guard, and the better command that Claude runs then.](docs/images/guards.png)
 
-In a session, run `/plugin configure agent-guards@urazalievf`. You can also set them when you
-install, for example `--config pr_behind_base=true`.
+| Part | What you get |
+| --- | --- |
+| Focus guard (macOS) | It stops commands that bring a window to the front: `open` without `-g`, a direct start of an app, a browser test with a window, an AppleScript that types or clicks |
+| Pull request guard | It stops a push while the branch is behind its base, or while another open pull request changes the same files |
+| Publish guard | It stops commits, tags, pull requests, issues and releases with long dashes, emojis or AI credit lines |
+| Reply style | It checks each reply for long sentences, filler and vague words, and gives Claude the list with your next message |
+| Status line | The context size, the cost of one step and the time left on the prompt cache |
+| Working rules | A short file that tells Claude how you work, so that it does the right thing before a guard has to stop it |
 
-| Setting | Default | Effect |
-|---|---|---|
-| `focus_guard` | on | The focus guard |
-| `focus_scan_apps` | off | Also blocks an app outside `/Applications` whose code puts its own window in front. `open -g` does not stop such an app. |
-| `pr_behind_base` | off | Blocks a push while the branch is behind the base branch |
-| `pr_file_overlap` | off | Blocks a push if another open pull request changes the same files |
-| `publish_no_dashes` | off | Blocks em dashes and en dashes |
-| `publish_no_emojis` | off | Blocks emojis |
-| `publish_no_ai_credit` | off | Blocks AI credit lines and trailers |
-| `reply_style` | off | The reply style check |
-| `reply_max_words` | 25 | The most words in a sentence |
-| `reply_max_sentences` | 6 | The most sentences in a paragraph |
-| `reply_skip` | `times, links` | Checks to skip: `dashes`, `emojis`, `semicolons`, `sentences`, `paragraphs`, `words`, `filler`, `vague`, `times`, `links` |
-| `reply_words` | empty | More words to replace, for example `robust=strong, seamless=smooth` |
+You can leave out each part.
 
-The two pull request checks fit a repo with 1 or 2 people. In a busy team repo the base branch
-moves all day, and they block too many pushes.
+## Set it up
 
-## When you want the window
+You need [Claude Code](https://code.claude.com/docs/en/setup), Git and Python 3.9 or newer.
 
-Tell Claude that you want to see it. Claude then puts `FOCUS_OK=1` before the command, and the
-guard lets it through.
-
-## Limits
-
-- The guards read the text of Bash commands. They catch habits, not a program that tries to hide
-  what it does. This is not a security tool.
-- A guard lets a command through if it can't read it, or if the guard itself has an error.
-- The pull request guard runs before the command. Rebase in one command, then push in the next one.
-- The reply style check reads the session transcript. The transcript format can change between
-  Claude Code versions, and the check then stays silent.
-- The word lists are in English.
-
-## Privacy
-
-The plugin sends no data to me or to any service of mine. The pull request guard runs `git fetch`
-and `gh pr list` in your repo, and only if you turn it on. The other guards do not use the network.
-
-## Extra: a status line
-
-[extras/statusline.py](extras/statusline.py) shows the context size, the cost of one step and the
-time left on the prompt cache:
-
-```
-ctx 84k | step ~8k | cache 52m left
-```
-
-A plugin can't set your status line. Copy the file to `~/.claude/`, then add this to
-`~/.claude/settings.json`:
-
-```json
-"statusLine": {
-  "type": "command",
-  "command": "python3 ~/.claude/statusline.py --cache-minutes 60",
-  "refreshInterval": 60
-}
-```
-
-If your prompt cache lives 5 minutes, write `--cache-minutes 5`.
-
-## Test
+**Mac or Linux:** open a terminal and run this.
 
 ```sh
-python3 -m unittest discover tests
+python3 -c "$(curl -fsSL https://raw.githubusercontent.com/urazalievf/agent-guards/main/install.py)"
 ```
 
-The tests give each command to a guard as text and never run it, so no window opens.
+**Windows:** open PowerShell and run these 2 lines.
 
-## Contact
+```powershell
+irm https://raw.githubusercontent.com/urazalievf/agent-guards/main/install.py -OutFile "$env:TEMP\agent-guards-install.py"
+python3 "$env:TEMP\agent-guards-install.py"
+```
 
-For a bug or a question, write to [contacts@feruzurazaliev.com](mailto:contacts@feruzurazaliev.com).
+The script shows what it will change, and then it asks. Type `y`, then restart Claude Code.
+
+![A terminal. The script lists 3 parts: the plugin with its guards, the status line and the file with working rules. After the answer "y", it reports that each part is on and that a test of the publish guard passed.](docs/images/setup.png)
+
+- **To see it work,** ask Claude to make a commit with a long dash in the message. The guard stops it, and Claude writes the message again. On a Mac you can also ask it to run `open -a Calculator`.
+- **To update,** run the same command again. It keeps the settings that you changed.
+- **To leave parts out,** add for example `--without pr,rules` at the end.
+- **To remove all of it,** add `--undo` at the end.
+
+### Only the plugin
+
+This installs the guards with no status line and no rules file. Only the focus guard is on at the start.
+
+```sh
+claude plugin install agent-guards --marketplace urazalievf/agent-guards
+```
+
+[docs/setup.md](docs/setup.md) has the steps for a work computer, a team and a computer with no access to GitHub.
+
+## How it works
+
+![The path of a command. Claude Code wants to run a command, and the guards read it first. If it follows the rules, your computer runs it. If it breaks a rule, the reason goes back and Claude runs a better command.](docs/images/how-it-works.png)
+
+Claude Code has hooks: programs that it runs at fixed moments. Before each shell command, it gives the text of the
+command to the guards. A guard that finds a problem stops the command and gives Claude the reason.
+[docs/how-it-works.md](docs/how-it-works.md) has the details.
+
+## Change the settings
+
+In a session, run `/plugin configure agent-guards@urazalievf`. You can turn each check on or off, change the longest
+sentence, and add your own words to replace. [docs/reference.md](docs/reference.md#settings) lists the 12 settings.
+
+**When you want to see a window,** tell Claude. It then puts `FOCUS_OK=1` before the command, and the focus guard lets it
+through.
+
+## Safety and privacy
+
+- **No data goes to me.** The plugin has no server, no account and no statistics.
+- **Only the pull request guard uses the network.** It runs `git fetch` and `gh pr list` in your repo, with your own sign-in.
+- **The script changes 3 things in `~/.claude`:** the plugin settings, one status line and one rules file. It leaves a status line that you already have, and a rules file that you changed.
+- **It has no dependencies.** The guards and the script use only the standard library of Python. You can read each file before you run it.
+- **This is not a security tool.** The guards catch habits. They do not stop a program that hides what it does.
+
+## FAQ
+
+**Can I use it on my work computer?**
+Yes, if your company permits plugins in Claude Code. A company can block plugins or hooks, and the script then tells you.
+[On a work computer](docs/setup.md#on-a-work-computer) shows which parts to leave out in a busy team repo.
+
+**Does it work on Windows and Linux?**
+The pull request guard, the publish guard, the reply style check, the status line and the rules do not depend on macOS.
+The focus guard works only on a Mac. I use it on a Mac and have not tested it on a Windows or Linux computer.
+
+**Does it slow Claude down?**
+The focus guard and the publish guard only read text. The pull request guard asks GitHub before a push. It waits 60 seconds
+at most, then it lets the push through.
+
+**What if a guard is wrong?**
+Turn that check off in the settings. If a guard can't read a command, or has an error itself, it lets the command through.
+
+**Can I put my own rules in it?**
+Yes. Change `~/.claude/rules/agent-guards.md`: updates leave a changed file alone. For the same rules on each computer,
+[make a fork](docs/setup.md#your-own-version).
+
+**Why does it ask Claude to leave out the AI credit?**
+I publish under my own name. If your company or a project wants the credit line, add `--without publish`, or turn off
+`publish_no_ai_credit`.
+
+## Help
+
+[docs/troubleshooting.md](docs/troubleshooting.md) has the usual problems. For a bug or an idea,
+[open an issue](https://github.com/urazalievf/agent-guards/issues) or write to
+[contacts@feruzurazaliev.com](mailto:contacts@feruzurazaliev.com). To send a change, read
+[CONTRIBUTING.md](CONTRIBUTING.md). [CHANGELOG.md](CHANGELOG.md) lists each version.
 
 ## License
 

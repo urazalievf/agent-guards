@@ -36,8 +36,9 @@ def number(key, default):
 
 
 def read_input():
+    """The JSON from Claude Code. It is UTF-8, also on a computer with another text format."""
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except ValueError:
         return {}
     return data if isinstance(data, dict) else {}

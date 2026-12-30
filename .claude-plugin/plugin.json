@@ -1,7 +1,7 @@
 {
   "name": "agent-guards",
   "displayName": "Agent Guards",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Hooks that stop an agent before it takes your keyboard focus, pushes a branch that will conflict, or publishes text that breaks your rules.",
   "author": {
     "name": "Feruz Urazaliev",

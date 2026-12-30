@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook (Bash): stop a push that would leave a pull request with a
+"""PreToolUse hook (Bash and PowerShell): stop a push that would leave a pull request with a
 merge conflict. Both checks are off until the user turns them on.
 
   - pr_behind_base: the branch is behind the base branch
@@ -29,7 +29,9 @@ def call(folder, *args, timeout=20):
     """The output of a command, or None if it failed."""
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
     try:
-        done = subprocess.run(args, cwd=folder, env=env, capture_output=True, text=True, timeout=timeout)
+        done = subprocess.run(
+            args, cwd=folder, env=env, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout,
+        )
     except (OSError, subprocess.TimeoutExpired):
         return None
     return done.stdout.strip() if done.returncode == 0 else None
